@@ -1,0 +1,11 @@
+{
+  "name": "clientshield",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Check a new client's domain and email before you start unpaid work.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

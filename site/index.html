@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'self' https:">
+  <title>ClientShield: check a client before you start the work</title>
+  <meta name="description" content="Check a new client's website and email domain before you do unpaid work. Uses public records only, right in your browser.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=dev">
+  <script type="module" src="app.js?v=dev"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <p class="brand">ClientShield</p>
+      <h1>Check a new client before you do the work.</h1>
+      <p class="lede">Paste the client's website and email. ClientShield reads public records about the domain and tells you, in plain words, what looks normal and what does not.</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <noscript><p class="notice">This page needs JavaScript to run the checks.</p></noscript>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title" class="visually-hidden">Client details</h2>
+      <form id="check-form" novalidate>
+        <div class="fields">
+          <label class="field">
+            <span>Client name <em>(optional)</em></span>
+            <input id="client-name" name="name" type="text" autocomplete="off" maxlength="80" placeholder="Acme Studio">
+          </label>
+          <label class="field">
+            <span>Website</span>
+            <input id="client-website" name="website" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="acme.com" aria-describedby="website-error">
+            <small class="field-error" id="website-error" hidden></small>
+          </label>
+          <label class="field">
+            <span>Email address</span>
+            <input id="client-email" name="email" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="jane@acme.com" aria-describedby="email-error">
+            <small class="field-error" id="email-error" hidden></small>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" id="check-button" class="primary">Check client</button>
+          <span class="examples">Try:
+            <button type="button" class="link" data-website="wordpress.org" data-email="someone@wordpress.org" data-name="WordPress.org">an established site</button>
+            <span aria-hidden="true">/</span>
+            <button type="button" class="link" data-website="" data-email="someone@mailinator.com" data-name="Throwaway email">a throwaway email</button>
+          </span>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </form>
+      <p class="privacy">Domain names are looked up through Google Public DNS (or Cloudflare) and the public registration servers. Nothing is saved on a server, and your recent checks stay in this browser.</p>
+    </section>
+
+    <section id="result" class="card result" aria-live="polite" hidden></section>
+
+    <section class="card" aria-labelledby="history-title" id="history-card" hidden>
+      <div class="card-top">
+        <h2 id="history-title">Your recent checks</h2>
+        <button type="button" class="link" id="clear-history">Clear</button>
+      </div>
+      <p class="hint">Saved only in this browser.</p>
+      <ol class="history" id="history"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="rules-title">
+      <h2 id="rules-title">How the score works</h2>
+      <p class="hint">Each warning adds points. A lookup that fails never adds points.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Signal</th><th scope="col" class="num">Points</th></tr></thead>
+          <tbody>
+            <tr><td>Throwaway email service (from a list of over 10,000)</td><td class="num">4</td></tr>
+            <tr><td>Website domain does not exist</td><td class="num">3</td></tr>
+            <tr><td>Domain registered less than 90 days ago</td><td class="num">3</td></tr>
+            <tr><td>Email domain does not exist</td><td class="num">3</td></tr>
+            <tr><td>Email domain has no mail server</td><td class="num">2</td></tr>
+            <tr><td>Domain less than a year old</td><td class="num">1</td></tr>
+            <tr><td>Free email address next to a company website</td><td class="num">1</td></tr>
+            <tr><td>Email domain does not match the website</td><td class="num">1</td></tr>
+            <tr><td>No SPF and no DMARC record on the email domain</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="levels"><span class="pill low">Low</span> 0 to 1 points <span class="pill medium">Medium</span> 2 to 3 points <span class="pill high">High</span> 4 or more</p>
+      <p class="hint">These are signals, not proof. A low score does not mean a client is safe, and a high score does not prove fraud. Use it as a reason to ask more questions, like a video call or a small paid first task.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Made by <a href="https://github.com/jeetvaghela12">Jeet Vaghela</a>. First built in 22 hours at the GIFT IFIH Young Builders' Program Hackathon. <a href="https://github.com/jeetvaghela12/clientshield">Source code</a>.</p>
+  </footer>
+</body>
+</html>

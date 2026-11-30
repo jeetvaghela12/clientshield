@@ -1,36 +1,95 @@
-# JvX ClientShield — Hackathon Prototype
+# ClientShield
 
-Pre-engagement client risk screening for freelancers and small service exporters — checks a prospective client's legitimacy *before* you do unpaid work for them.
+Check a new client before you start unpaid work.
 
-Built solo in 22 hours at the GIFT IFIH Young Builders' Program Hackathon. This is a focused prototype of the ClientShield pillar from the full [JvX Nexus](https://github.com/jeetvaghela12/JvX_Nexus) project — the piece that needs no bank partnership or license to be useful today.
+Paste a client's website and email address. ClientShield looks at public records for those domains and tells you, in plain words, what looks normal and what does not.
 
-## The Problem
+**Try it: https://jeetvaghela12.github.io/clientshield/**
 
-A 2018 PayPal survey of 500 Indian freelancers found 61% had gone unpaid by a client at least once. Most fraud-screening tools check a client *after* money changes hands. ClientShield checks *before* you start work — so you can walk away from a bad client instead of chasing a bad payment.
+[![Tests](https://github.com/jeetvaghela12/clientshield/actions/workflows/tests.yml/badge.svg)](https://github.com/jeetvaghela12/clientshield/actions/workflows/tests.yml)
+[![Deploy site](https://github.com/jeetvaghela12/clientshield/actions/workflows/deploy.yml/badge.svg)](https://github.com/jeetvaghela12/clientshield/actions/workflows/deploy.yml)
 
-## What It Does
+![ClientShield checking a client](docs/screenshot.png)
 
-- **Domain age check** — flags recently-registered domains via RDAP, no API key required
-- **Business registry verification** — cross-checks UK Companies House and GLEIF LEI records
-- **Email infrastructure validation** — MX record checks plus disposable-email detection
-- **Threat intelligence** — Google Web Risk lookups
-- **Weighted risk scoring** — combines every signal into a single LOW / MEDIUM / HIGH verdict, with the full reasoning returned alongside the score. A sanctions-list hit auto-overrides to HIGH regardless of any other signal.
+## Why I made this
 
-## Tech Stack
+Freelancers often do a "small test task" or a first draft before any money changes hands. Sometimes the client was never going to pay. I wanted a quick way to look at a new client before saying yes, so I first built ClientShield in 22 hours at the GIFT IFIH Young Builders' Program Hackathon.
 
-- **Backend:** FastAPI
-- **Dashboard:** Streamlit
-- **Data sources:** RDAP, UK Companies House, GLEIF LEI, Google Web Risk
+## What it checks
 
-## Status
+- **Does the domain exist?** A website or email domain that does not exist is a clear warning.
+- **How old is the domain?** It reads the registration date from RDAP, the public registration data for domains. Fake businesses often use domains that are only a few weeks old.
+- **Can the email domain receive mail?** It looks up the MX (mail server) records.
+- **Is it a throwaway email service?** It checks a public list of more than 10,000 disposable email domains.
+- **Is it a free email address?** Gmail and similar are fine on their own, but worth a note when the client also claims a company website.
+- **Does the email match the website?** A company usually writes from its own domain.
+- **Is the email domain set up properly?** It looks for SPF and DMARC records, which most real companies use to stop people faking their email.
 
-Built and working as a hackathon prototype in a 22-hour window — not yet in production.
-Live demo: `https://jvxnexus-hackathon.streamlit.app/`
+Each warning adds points. 0 to 1 points is **Low**, 2 to 3 is **Medium**, 4 or more is **High**. The full table is on the page. A lookup that fails never adds points, it just says it could not check.
 
-## Why This Exists
+These are signals, not proof. A low score does not mean a client is safe, and a high score does not prove fraud. It is a reason to ask more questions, like a video call or a small paid first task.
 
-Freelancers currently have no fast, easy way to check whether a new client is legitimate before doing unpaid trial work for them. This tool closes that specific gap — screening happens before the money conversation starts, not after something's already gone wrong.
+## How it works
 
----
+There is no server. The page is plain HTML, CSS and JavaScript with no libraries, hosted on GitHub Pages, so it is always online.
 
-*Built solo by Jeet Vaghela at the GIFT IFIH Young Builders' Program Hackathon.*
+The checks run in your browser:
+
+- DNS records come from Google Public DNS, with Cloudflare as a backup, using their DNS over HTTPS JSON API.
+- Registration dates come from the RDAP server for each top-level domain. IANA publishes which server to ask, and rdap.org is used if that list cannot be loaded.
+- The disposable email list is a file in this repository.
+
+Nothing you type is sent to me or saved on a server. Your last 10 checks are kept in your own browser, and you can clear them.
+
+## What changed from the hackathon version
+
+The hackathon version was a Streamlit app with a FastAPI backend. To get a demo working in 22 hours, some parts of it were placeholders:
+
+- the login accepted any email and password,
+- the "checks run" counter and the history list were sample data,
+- the "report written to AWS S3" message was not connected to anything,
+- the sanctions check only matched a test name,
+- the disposable email check was not part of the live demo, and domain age only worked for .com domains.
+
+The old README also listed UK Companies House, GLEIF and Google Web Risk checks. Those were planned but never built.
+
+Version 2 removes all of that. Every result on the page now comes from a real lookup, domain age works for any top-level domain that publishes RDAP data, and there are tests for every rule. The old code is still in the git history.
+
+## Run it on your computer
+
+You need Node.js 20 or newer for the tests, and any small web server for the page.
+
+```
+npm test
+python -m http.server 8000 --directory site
+```
+
+On Windows, use `py` instead of `python`. Then open http://localhost:8000
+
+## Project layout
+
+```
+site/index.html              the page
+site/app.js                  form, results and recent checks
+site/checks.js               DNS, RDAP and disposable email lookups
+site/score.js                the scoring rules, with no network calls
+site/disposable-domains.txt  list of throwaway email domains
+tests/                       unit tests (node:test, fake network answers)
+.github/workflows/           tests and deploy to GitHub Pages
+```
+
+## Limits
+
+- Some country domains do not publish a registration date, so the age shows as unknown.
+- Domains with non-Latin letters are not supported yet.
+- A careful scammer can use an old domain or a real company's name. ClientShield only catches the easy cases.
+- The disposable email list was last updated in November 2026. New throwaway services appear all the time.
+
+## Credits
+
+- Disposable email list: [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), public domain (CC0).
+- RDAP server list: [IANA](https://data.iana.org/rdap/dns.json).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
